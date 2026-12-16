@@ -11,6 +11,9 @@ const createMenu = require('./middlewares/createMenu');
 const trainingRouter = require('./routes/training');
 
 const app = express();
+if (process.env.NODE_ENV === 'production') {
+  app.set('trust proxy', 1);
+}
 const mongoUri = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/ninja_world';
 
 mongoose.connect(mongoUri)
