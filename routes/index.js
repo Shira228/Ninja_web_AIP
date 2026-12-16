@@ -16,7 +16,6 @@ router.get('/', async (req, res, next) => {
 });
 
 router.get('/history', (req, res) => res.render('history', { title: 'История ниндзя' }));
-router.get('/training', checkAuth, (req, res) => res.render('training', { title: 'Тренировочный зал' }));
 
 router.get('/ninja/:nick', async (req, res, next) => {
   try {

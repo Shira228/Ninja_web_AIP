@@ -8,6 +8,7 @@ const ejsMate = require('ejs-mate');
 const indexRouter = require('./routes/index');
 const authRouter = require('./routes/auth');
 const createMenu = require('./middlewares/createMenu');
+const trainingRouter = require('./routes/training');
 
 const app = express();
 const mongoUri = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/ninja_world';
@@ -50,6 +51,7 @@ app.use((req, res, next) => {
 app.use(createMenu);
 app.use('/', indexRouter);
 app.use('/', authRouter);
+app.use('/', trainingRouter);
 
 app.use((req, res) => res.status(404).render('error', {
   title: 'Страница не найдена',

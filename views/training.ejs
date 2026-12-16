@@ -1,3 +1,330 @@
+
 <% layout('layouts/main') %>
-<section class="page-hero compact"><div class="container"><p class="eyebrow">ЗАКРЫТАЯ ЗОНА</p><h1>Тренировочный <em>зал</em></h1><p>Личный раздел для участников Ninja World.</p></div></section>
-<section class="container section-pad narrow-copy"><div class="training-panel"><span class="big-kanji">道</span><h2>Твой путь продолжается</h2><p>Здесь можно вести личные заметки о дисциплине, наблюдательности и прогрессе. Раздел доступен только после входа в аккаунт.</p><ul><li>Ставь небольшие и измеримые цели.</li><li>Отмечай регулярность практики.</li><li>Возвращайся к заметкам и анализируй прогресс.</li></ul></div></section>
+
+<section class="page-hero compact training-hero">
+  <div class="container">
+    <p class="eyebrow">ЛИЧНЫЙ ПУТЬ · ЗАКРЫТАЯ ЗОНА</p>
+    <h1>Тренировочный <em>зал</em></h1>
+    <p>Дисциплина складывается из ежедневных действий. Записывай свои цели, занятия и наблюдения.</p>
+  </div>
+</section>
+
+<section class="container section-pad training-dashboard">
+
+  <div class="training-welcome">
+    <div>
+      <p class="eyebrow">ТВОЙ ЛИЧНЫЙ СВИТОК</p>
+      <h2>Путь начинается с <em>практики</em></h2>
+      <p>Каждое завершённое занятие — ещё один шаг к мастерству.</p>
+    </div>
+    <span class="training-kanji" aria-hidden="true">道</span>
+  </div>
+
+  <!-- Статистика -->
+  <div class="training-stats">
+    <article class="training-stat">
+      <span class="training-stat-icon">◈</span>
+      <span class="training-stat-value"><%= stats.sessionCount %></span>
+      <span class="training-stat-label">Всего занятий</span>
+    </article>
+
+    <article class="training-stat">
+      <span class="training-stat-icon">⌛</span>
+      <span class="training-stat-value"><%= stats.totalMinutes %></span>
+      <span class="training-stat-label">Минут практики</span>
+    </article>
+
+    <article class="training-stat">
+      <span class="training-stat-icon">◎</span>
+      <span class="training-stat-value"><%= stats.activeGoals %></span>
+      <span class="training-stat-label">Активные цели</span>
+    </article>
+
+    <article class="training-stat">
+      <span class="training-stat-icon">✦</span>
+      <span class="training-stat-value"><%= stats.completedGoals %></span>
+      <span class="training-stat-label">Завершённые цели</span>
+    </article>
+  </div>
+
+  <!-- Цели -->
+  <section class="training-section">
+    <div class="training-section-heading">
+      <div>
+        <p class="eyebrow">ПЛАНИРОВАНИЕ</p>
+        <h2>Мои <em>цели</em></h2>
+      </div>
+      <span class="training-counter"><%= goals.length %> целей</span>
+    </div>
+
+    <div class="training-panel">
+      <h3>Поставить новую цель</h3>
+
+      <form action="/training/goals" method="POST" class="training-form">
+        <div class="training-form-grid">
+          <div class="form-group">
+            <label for="goal-title">Название цели</label>
+            <input
+              class="form-control"
+              id="goal-title"
+              type="text"
+              name="title"
+              maxlength="100"
+              placeholder="Например: улучшить выносливость"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="goal-direction">Направление</label>
+            <select class="form-control" id="goal-direction" name="direction">
+              <% directions.forEach(direction => { %>
+                <option value="<%= direction %>"><%= direction %></option>
+              <% }) %>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="goal-description">Описание</label>
+          <textarea
+            class="form-control"
+            id="goal-description"
+            name="description"
+            maxlength="500"
+            rows="3"
+            placeholder="Что именно ты хочешь освоить?"
+          ></textarea>
+        </div>
+
+        <button class="btn-gold" type="submit">Добавить цель</button>
+      </form>
+    </div>
+
+    <div class="training-goals">
+      <% if (goals.length === 0) { %>
+        <div class="training-empty">
+          <span>◈</span>
+          <h3>Пока нет поставленных целей</h3>
+          <p>Определи первое направление своего развития.</p>
+        </div>
+      <% } %>
+
+      <% goals.forEach(goal => { %>
+        <article class="training-goal <%= goal.status === 'completed' ? 'is-completed' : '' %>">
+          <div class="training-goal-main">
+            <div class="training-goal-top">
+              <span class="training-category"><%= goal.direction %></span>
+              <span class="training-status">
+                <%= goal.status === 'completed' ? 'Выполнена' : 'В процессе' %>
+              </span>
+            </div>
+
+            <h3><%= goal.title %></h3>
+
+            <% if (goal.description) { %>
+              <p><%= goal.description %></p>
+            <% } %>
+
+            <span class="training-date">
+              Создана: <%= new Date(goal.createdAt).toLocaleDateString('ru-RU') %>
+            </span>
+          </div>
+
+          <div class="training-goal-actions">
+            <form action="/training/goals/<%= goal._id %>/toggle" method="POST">
+              <button class="training-action" type="submit">
+                <%= goal.status === 'completed' ? 'Вернуть в активные' : 'Отметить выполненной' %>
+              </button>
+            </form>
+
+            <form
+              action="/training/goals/<%= goal._id %>/delete"
+              method="POST"
+              onsubmit="return confirm('Удалить эту цель?')"
+            >
+              <button class="training-action danger" type="submit">Удалить</button>
+            </form>
+          </div>
+        </article>
+      <% }) %>
+    </div>
+  </section>
+
+  <!-- Занятия -->
+  <section class="training-section">
+    <div class="training-section-heading">
+      <div>
+        <p class="eyebrow">ПРАКТИКА</p>
+        <h2>Журнал <em>занятий</em></h2>
+      </div>
+      <span class="training-counter"><%= sessions.length %> последних записей</span>
+    </div>
+
+    <div class="training-panel">
+      <h3>Записать завершённое занятие</h3>
+
+      <form action="/training/sessions" method="POST" class="training-form">
+        <div class="training-form-grid">
+          <div class="form-group">
+            <label for="session-title">Название занятия</label>
+            <input
+              class="form-control"
+              id="session-title"
+              type="text"
+              name="title"
+              maxlength="100"
+              placeholder="Например: тренировка выносливости"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="session-direction">Направление</label>
+            <select class="form-control" id="session-direction" name="direction">
+              <% directions.forEach(direction => { %>
+                <option value="<%= direction %>"><%= direction %></option>
+              <% }) %>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="session-duration">Продолжительность (минуты)</label>
+          <input
+            class="form-control"
+            id="session-duration"
+            type="number"
+            name="durationMinutes"
+            min="1"
+            max="1440"
+            value="15"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="session-notes">Результат и впечатления</label>
+          <textarea
+            class="form-control"
+            id="session-notes"
+            name="notes"
+            maxlength="1000"
+            rows="3"
+            placeholder="Что получилось? Над чем стоит поработать?"
+          ></textarea>
+        </div>
+
+        <button class="btn-gold" type="submit">Сохранить занятие</button>
+      </form>
+    </div>
+
+    <div class="training-history">
+      <% if (sessions.length === 0) { %>
+        <div class="training-empty">
+          <span>⌛</span>
+          <h3>История пока пуста</h3>
+          <p>Первое занятие появится здесь после сохранения.</p>
+        </div>
+      <% } %>
+
+      <% sessions.forEach(session => { %>
+        <article class="training-history-item">
+          <div class="training-history-marker"></div>
+          <div class="training-history-content">
+            <div class="training-goal-top">
+              <span class="training-category"><%= session.direction %></span>
+              <span class="training-date">
+                <%= new Date(session.completedAt).toLocaleDateString('ru-RU') %>
+              </span>
+            </div>
+
+            <h3><%= session.title %></h3>
+            <span class="training-duration"><%= session.durationMinutes %> мин.</span>
+
+            <% if (session.notes) { %>
+              <p><%= session.notes %></p>
+            <% } %>
+          </div>
+        </article>
+      <% }) %>
+    </div>
+  </section>
+
+  <!-- Заметки -->
+  <section class="training-section">
+    <div class="training-section-heading">
+      <div>
+        <p class="eyebrow">ЛИЧНЫЕ ЗАПИСИ</p>
+        <h2>Дневник <em>наблюдений</em></h2>
+      </div>
+      <span class="training-counter"><%= notes.length %> записей</span>
+    </div>
+
+    <div class="training-panel">
+      <h3>Новая заметка</h3>
+
+      <form action="/training/notes" method="POST" class="training-form">
+        <div class="form-group">
+          <label for="note-title">Заголовок</label>
+          <input
+            class="form-control"
+            id="note-title"
+            type="text"
+            name="title"
+            maxlength="100"
+            placeholder="Название записи"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="note-content">Содержание</label>
+          <textarea
+            class="form-control"
+            id="note-content"
+            name="content"
+            maxlength="3000"
+            rows="5"
+            placeholder="Запиши свои мысли, выводы и наблюдения..."
+            required
+          ></textarea>
+        </div>
+
+        <button class="btn-gold" type="submit">Сохранить заметку</button>
+      </form>
+    </div>
+
+    <div class="training-notes">
+      <% if (notes.length === 0) { %>
+        <div class="training-empty">
+          <span>✧</span>
+          <h3>Дневник ещё не начат</h3>
+          <p>Сохраняй здесь важные мысли и результаты.</p>
+        </div>
+      <% } %>
+
+      <% notes.forEach(note => { %>
+        <article class="training-note">
+          <div class="training-note-heading">
+            <h3><%= note.title %></h3>
+            <span class="training-date">
+              <%= new Date(note.createdAt).toLocaleDateString('ru-RU') %>
+            </span>
+          </div>
+
+          <p><%= note.content %></p>
+
+          <form
+            action="/training/notes/<%= note._id %>/delete"
+            method="POST"
+            onsubmit="return confirm('Удалить эту заметку?')"
+          >
+            <button class="training-action danger" type="submit">Удалить заметку</button>
+          </form>
+        </article>
+      <% }) %>
+    </div>
+  </section>
+
+</section>

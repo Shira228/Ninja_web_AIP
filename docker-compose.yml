@@ -1,9 +1,13 @@
+
 services:
   mongo:
     image: mongo:7
     restart: unless-stopped
+    ports:
+      - "27017:27017"
     volumes:
       - ninja_mongo:/data/db
+
   web:
     build: .
     restart: unless-stopped
@@ -15,5 +19,6 @@ services:
       SESSION_SECRET: change-this-secret-before-deployment
     depends_on:
       - mongo
+
 volumes:
   ninja_mongo:
