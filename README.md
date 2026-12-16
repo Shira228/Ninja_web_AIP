@@ -13,37 +13,6 @@
 - Закрытые страницы тренировок и профиля.
 - Docker Compose для запуска приложения и MongoDB.
 
-## Запуск на macOS
-1. Установить Node.js LTS и MongoDB (или Docker Desktop).
-2. В терминале перейти в папку проекта.
-3. Установить зависимости:
-   ```bash
-   npm install
-   ```
-4. Создать файл окружения:
-   ```bash
-   cp .env.example .env
-   ```
-5. Запустить MongoDB локально или через Docker:
-   ```bash
-   docker compose up -d mongo
-   ```
-6. Заполнить базу начальными данными:
-   ```bash
-   npm run seed
-   ```
-7. Запустить сайт:
-   ```bash
-   npm start
-   ```
-8. Открыть http://localhost:3000
-
-## Запуск всего проекта через Docker
-```bash
-docker compose up --build
-```
-Открыть http://localhost:3000. Для реального развёртывания замените `SESSION_SECRET` на длинное случайное значение.
-
 ## Структура
 ```text
 ninja-world/
